@@ -119,8 +119,8 @@ return view.extend({
 		var unlockData = {}, watchedUnlockJob = null;
 		var cloudRegion = E('p', { role: 'status' });
 		var screenLanguage = E('select', { disabled: true }, [
-			E('option', { value: 'zh-cn' }, _("Chinese")),
-			E('option', { value: 'en' }, _("English"))
+			E('option', { value: 'en' }, _("English")),
+			E('option', { value: 'zh-cn' }, _("Chinese"))
 		]);
 		var moduleItems = [
 			['sim', _("Cellular")], ['monitor', _("Monitor")], ['battery', _("Battery")],
@@ -227,7 +227,7 @@ return view.extend({
 			updateCloudRegion(data.goodcloud_region);
 			available = true;
 			screen.checked = data.screen_enabled;
-			screenLanguage.value = data.screen_language || 'zh-cn';
+			screenLanguage.value = data.screen_language || 'en';
 			selectedModules = data.screen_modules || moduleItems.map(function (item) { return item[0]; });
 			moduleItems.forEach(function (item) { moduleInputs[item[0]].checked = selectedModules.indexOf(item[0]) !== -1; });
 			if (!dirtyGroup)

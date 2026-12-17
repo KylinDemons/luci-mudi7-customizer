@@ -401,8 +401,6 @@ def gl_lua_rpc(module_path, method, params, timeout=90):
 _GL_NETWORK_RPC = "/usr/lib/oui-httpd/rpc/network"
 ACCELERATION_MODES = {0: "Auto", 1: "Hardware", 2: "Software"}
 _acceleration_lock = threading.RLock()
-ACCELERATION_CONFLICT = "OpenClash is enabled. Turn off OpenClash before enabling network acceleration."
-OPENCLASH_CONFLICT = "Network acceleration is enabled. Turn it off before starting OpenClash."
 
 
 def acceleration_empty(message="Unavailable"):
@@ -439,10 +437,6 @@ def set_network_acceleration(enabled=None, mode=None):
                   "actype": current["actype"] if mode is None else mode}
         if enabled is not None:
             target["enable"] = enabled
-        if target["enable"]:
-            clash = get_openclash_status()
-            if clash["enabled"] or clash["running"] or clash["busy"]:
-                return current, ACCELERATION_CONFLICT
         ok, result = gl_lua_rpc(_GL_NETWORK_RPC, "set_netnat_config", target, timeout=90)
         fresh = get_network_acceleration()
         if not ok:
@@ -1097,24 +1091,12 @@ def openclash_api_ok():
     return run_checked(["curl", "-s", "-o", "/dev/null", "-m", "2"] + headers + [f"{base}/version"])[0]
 
 
-def openclash_start_error():
-    acceleration = get_network_acceleration()
-    if not acceleration["available"]:
-        return "Could not check network acceleration. Try again."
-    return OPENCLASH_CONFLICT if acceleration["enable"] else None
-
-
 def set_openclash_enabled(enabled):
-    with _acceleration_lock:
-        if not openclash_installed():
-            return "OpenClash is not installed"
-        if enabled:
-            error = openclash_start_error()
-            if error:
-                return error
-        uci_set("openclash.config.enable", "1" if enabled else "0")
-        subprocess.Popen(["/etc/init.d/openclash", "start" if enabled else "stop"])
-        return None
+    if not openclash_installed():
+        return "OpenClash is not installed"
+    uci_set("openclash.config.enable", "1" if enabled else "0")
+    subprocess.Popen(["/etc/init.d/openclash", "start" if enabled else "stop"])
+    return None
 
 
 OPENCLASH_START_TIMEOUT = 120.0
@@ -1151,18 +1133,13 @@ def wait_for_openclash_state(want_on, timeout=None, poll=1.0):
 
 
 def set_openclash_mode(mode):
-    with _acceleration_lock:
-        if not openclash_installed():
-            return "OpenClash is not installed"
-        restart = uci_get("openclash.config.enable") == "1"
-        if restart:
-            error = openclash_start_error()
-            if error:
-                return error
-        uci_set("openclash.config.proxy_mode", mode)
-        if restart:
-            subprocess.Popen(["/etc/init.d/openclash", "restart"])
-        return None
+    if not openclash_installed():
+        return "OpenClash is not installed"
+    restart = uci_get("openclash.config.enable") == "1"
+    uci_set("openclash.config.proxy_mode", mode)
+    if restart:
+        subprocess.Popen(["/etc/init.d/openclash", "restart"])
+    return None
 
 
 def _mihomo_api():
@@ -2994,13 +2971,8 @@ def mode_live():
     # to its real state comes with a reason instead of looking ignored.
     notice = {"text": None, "until": 0.0}
     NOTICE_SECONDS = 5.0
-    pending_conflict = None
 
     def show_notice(text):
-        nonlocal pending_conflict
-        if text in (ACCELERATION_CONFLICT, OPENCLASH_CONFLICT):
-            pending_conflict = text
-            return
         notice["text"] = text
         notice["until"] = time.time() + NOTICE_SECONDS
 
@@ -3178,10 +3150,7 @@ def mode_live():
         want = not openclash_toggle_on(oc)
         confirm_title = "OpenClash"
         if want:
-            error = openclash_start_error()
-            if error:
-                return error
-            confirm_message = "Start OpenClash? All traffic will go through the proxy once it's up."
+            confirm_message = "Start OpenClash?"
             confirm_yes_label = "Start"
         else:
             confirm_message = "Stop OpenClash? Traffic will go direct, without the proxy."
@@ -3189,7 +3158,6 @@ def mode_live():
         confirm_action = f"oc_toggle:{'on' if want else 'off'}"
         confirm_danger = not want
         confirm_return_view = "main"
-        return None
 
     def run_openclash_action(action):
         """Runs a confirmed OpenClash action under a spinner over the
@@ -3344,7 +3312,6 @@ def mode_live():
                     if not (view == 'pin_keypad' and pin_step == 'unlock'):
                         view = 'main'
                         pin_input = new_pin = pin_notice = ''
-                        pending_conflict = None
                 with touch_state.lock:
                     touch_state.release_pending = False
                     ignore_wake_touch = touch_state.active
@@ -3462,13 +3429,6 @@ def mode_live():
                 handle_pin_tap(x, y)
             time.sleep(0.012)
             continue
-
-        if pending_conflict:
-            confirm_title, confirm_message = "Conflict", pending_conflict
-            confirm_yes_label, confirm_action = "OK", "conflict_ack"
-            confirm_return_view, confirm_danger = "main", False
-            pending_conflict = None
-            view, sub_dirty = "confirm", True
 
         if now - last_switch_req_check > 0.3:
             last_switch_req_check = now
@@ -3641,11 +3601,8 @@ def mode_live():
                                 acceleration = acceleration or acceleration_empty()
                                 show_notice("GL acceleration unavailable")
                         elif name == "openclash" and zone == "toggle":
-                            error = run_with_spinner(cur_img, "Checking settings…", openclash_confirm, ACCENT["openclash"])
-                            if error:
-                                show_notice(error)
-                            else:
-                                new_view = "confirm"
+                            openclash_confirm()
+                            new_view = "confirm"
                         elif name == "openclash" and zone == "mode_global" and oc["mode"] != "global":
                             error = run_with_spinner(cur_img, "Changing mode…",
                                                      lambda: set_openclash_mode("global"), ACCENT["openclash"])
@@ -3821,7 +3778,7 @@ def mode_live():
                 if view == "confirm":
                     img = panel_confirm(confirm_title, confirm_message, confirm_accent(),
                                         yes_label=confirm_yes_label, danger=confirm_danger,
-                                        acknowledge_only=confirm_action == "conflict_ack")
+                                        acknowledge_only=confirm_action == "tailscale_ack")
                 else:
                     img = render_sub(view, cfg, oc, traf)
                 write_frame(img)
@@ -3842,7 +3799,7 @@ def mode_live():
 
                 confirm_hit = None
                 if view == "confirm" and is_tap:
-                    acknowledge_only = confirm_action == "conflict_ack"
+                    acknowledge_only = confirm_action == "tailscale_ack"
                     confirm_hit = hit_confirm(down_x, down_y, acknowledge_only)
                     if not acknowledge_only and hit_back(down_y):
                         confirm_hit = "no"
@@ -3865,7 +3822,7 @@ def mode_live():
                             refresher.put(name, fresh)
                             if message in (LOGIN_NOTICE, 'Authorize this device in the Tailscale WebUI.'):
                                 confirm_title, confirm_message, confirm_yes_label = 'Tailscale', message, 'OK'
-                                confirm_action, confirm_danger = 'conflict_ack', False
+                                confirm_action, confirm_danger = 'tailscale_ack', False
                                 sub_dirty = True
                             else:
                                 if message:
@@ -3885,7 +3842,7 @@ def mode_live():
                         cur_img = render_main(panel_idx)
                         write_frame(cur_img)
                         last_draw = time.time()
-                    elif confirm_action == "conflict_ack":
+                    elif confirm_action == "tailscale_ack":
                         view = "main"
                         cur_img = render_main(panel_idx)
                         write_frame(cur_img)

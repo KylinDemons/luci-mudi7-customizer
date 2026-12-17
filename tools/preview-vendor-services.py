@@ -12,7 +12,7 @@ from PIL import Image
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
-parser.add_argument('--language', choices=['zh-cn', 'en'], default='zh-cn')
+parser.add_argument('--language', choices=['zh-cn', 'en'], default=d.screen_i18n.DEFAULT_LANGUAGE)
 parser.add_argument('--font-dir', default='/etc/gl_screen/language/ttf')
 args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=True)

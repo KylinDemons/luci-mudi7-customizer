@@ -5,7 +5,7 @@ import re
 import time
 
 LANGUAGE_FILE = Path('/etc/mudi7-customizer/screen-language')
-DEFAULT_LANGUAGE = 'zh-cn'
+DEFAULT_LANGUAGE = 'en'
 _language = DEFAULT_LANGUAGE
 _checked_at = -1e9
 
@@ -182,13 +182,11 @@ ZH = {'Starting...': '正在启动…',
  'Shutting down…': '正在关机…',
  'Please wait': '请稍候',
  "Don't unplug until it's off": '关机完成前请勿断电',
- "Start OpenClash? All traffic will go through the proxy once it's up.": '启动 '
-                                                                         'OpenClash？启动后流量将按代理规则转发。',
+ 'Start OpenClash?': '启动 OpenClash？',
  'Stop OpenClash? Traffic will go direct, without the proxy.': '停止 OpenClash？停止后流量将直接连接。',
  "Couldn't read OpenClash's state back": '无法读取 OpenClash 状态',
  'Applying acceleration…': '正在设置网络加速…',
  'Acceleration request failed': '网络加速设置失败',
- 'Conflict': '设置冲突',
  'Switching proxy…': '正在切换代理…',
  'Could not verify selection': '无法验证代理选择',
  'Could not save screen setting': '无法保存屏幕设置',
@@ -211,11 +209,6 @@ ZH = {'Starting...': '正在启动…',
  'Ethernet': '有线网络',
  'No connection': '未连接',
  'Auto': '自动',
- 'OpenClash is enabled. Turn off OpenClash before enabling network acceleration.': 'OpenClash '
-                                                                                   '已启用，请先关闭再开启网络加速。',
- 'Network acceleration is enabled. Turn it off before starting OpenClash.': '网络加速已启用，请先关闭再启动 '
-                                                                            'OpenClash。',
- 'Could not check network acceleration. Try again.': '无法检查网络加速，请重试。',
  'OpenClash is not installed': '尚未安装 OpenClash',
  'touch input unavailable': '触摸输入不可用',
  'touch input stopped': '触摸输入已停止',
