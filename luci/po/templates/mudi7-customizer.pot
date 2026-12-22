@@ -144,7 +144,7 @@ msgstr ""
 msgid "Enter the actual Rule mode proxy group name (maximum 256 bytes; GLOBAL is not allowed)."
 msgstr ""
 
-msgid "Enter the full name of the manual selection group in your Mihomo configuration. It is case-sensitive. The default is “默认代理”. Global mode uses GLOBAL."
+msgid "Enter the name of the proxy group you want to control on the custom screen’s OpenClash page. Use a group name from your active configuration file and match its capitalization."
 msgstr ""
 
 msgid "GL.iNet firmware can automatically reinstall existing plugins after an upgrade. This requires package feeds. If you use custom feeds, you can add /etc/opkg/customfeeds.conf or the configuration files under /etc/opkg/customfeeds.conf.d/ to /lib/upgrade/keep.d/opkg to preserve them during upgrades."
@@ -169,7 +169,7 @@ msgstr ""
 msgid "Invalid switch state or rule revision."
 msgstr ""
 
-msgid "Link Health on the Monitor page sends ICMP probes to this address. Enter an IPv4 address (e.g. 1.1.1.1), an IPv6 address (e.g. 2400:3200::1), or a domain name (e.g. www.baidu.com, probed over IPv4). The default is www.baidu.com. Probing runs only while the Monitor page is visible and stops when you leave it. Changes take effect within about 3 seconds, without restarting the screen service."
+msgid "Link Health on the Monitor page sends ICMP probes to this address. Enter an IPv4 address (e.g. 1.1.1.1), an IPv6 address (e.g. 2400:3200::1), or a domain name (e.g. www.baidu.com, probed over IPv4). The default is www.baidu.com. Probing runs only while the Monitor page is visible and stops when you leave it. Changes take effect within about 3 seconds."
 msgstr ""
 
 msgid "Loading battery status…"
@@ -181,7 +181,7 @@ msgstr ""
 msgid "Loading screen status…"
 msgstr ""
 
-msgid "Monitor link probing"
+msgid "Monitor Page Setting"
 msgstr ""
 
 msgid "Mudi7 Customizer"
@@ -190,7 +190,7 @@ msgstr ""
 msgid "Only some paths are currently listed. Enable this option to add both rules."
 msgstr ""
 
-msgid "OpenClash touchscreen settings"
+msgid "OpenClash Page Setting"
 msgstr ""
 
 msgid "Operation failed."
@@ -214,7 +214,7 @@ msgstr ""
 msgid "Proxy group saved. The touchscreen will read it on the next refresh."
 msgstr ""
 
-msgid "Rule mode proxy group "
+msgid "Proxy group to control in rule mode"
 msgstr ""
 
 msgid "Rules saved."

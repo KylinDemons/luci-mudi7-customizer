@@ -491,7 +491,7 @@ return view.extend({
 			]),
 			section(_("Custom screen"), [
 				E('p', {}, [E('label', {}, [_("Interface language"), ' ', screenLanguage])]),
-				E('p', {}, _("The custom screen switches language within about one second, without restarting. Proxy node and group names stay unchanged.")),
+				E('p', {}, _("The custom screen switches language within about one second, without restarting.")),
 				E('label', {}, [screen, ' ', _("Enable custom screen")]),
 				E('p', {}, [E('strong', {}, _("Visible screen modules"))]),
 				moduleChoices,
@@ -499,13 +499,13 @@ return view.extend({
 				E('p', {}, _("When enabled, switches to the custom screen and enables button switching between the stock and custom screens (hold Home for about 2 seconds). When disabled, the stock screen handles button input.")),
 				screenLabel,
 				E('hr'),
-				E('p', {}, [E('strong', {}, _("OpenClash touchscreen settings"))]),
-				E('p', {}, [E('label', {}, [_("Rule mode proxy group"), ' ', ruleGroup]), ' ', saveGroup]),
-				E('p', {}, _("Enter the full name of the manual selection group in your Mihomo configuration. It is case-sensitive. The default is “默认代理”. Global mode uses GLOBAL.")),
+				E('p', {}, [E('strong', {}, _("OpenClash Page Setting"))]),
+				E('p', {}, [E('label', {}, [_("Proxy group to control in rule mode"), ' ', ruleGroup]), ' ', saveGroup]),
+				E('p', {}, _("Enter the name of the proxy group you want to control on the custom screen’s OpenClash page. Use a group name from your active configuration file and match its capitalization.")),
 				E('hr'),
-				E('p', {}, [E('strong', {}, _("Monitor link probing"))]),
+				E('p', {}, [E('strong', {}, _("Monitor Page Setting"))]),
 				E('p', {}, [E('label', {}, [_("Probe address"), ' ', linkHost]), ' ', saveHost]),
-				E('p', {}, _("Link Health on the Monitor page sends ICMP probes to this address. Enter an IPv4 address (e.g. 1.1.1.1), an IPv6 address (e.g. 2400:3200::1), or a domain name (e.g. www.baidu.com, probed over IPv4). The default is www.baidu.com. Probing runs only while the Monitor page is visible and stops when you leave it. Changes take effect within about 3 seconds, without restarting the screen service."))
+				E('p', {}, _("Link Health on the Monitor page sends ICMP probes to this address. Enter an IPv4 address (e.g. 1.1.1.1), an IPv6 address (e.g. 2400:3200::1), or a domain name (e.g. www.baidu.com, probed over IPv4). The default is www.baidu.com. Probing runs only while the Monitor page is visible and stops when you leave it. Changes take effect within about 3 seconds."))
 			]),
 			section(_("One-click link tracking address replacement"), [
 				E('p', {}, _("Replace the status tracking addresses for all links with the addresses below.")),
