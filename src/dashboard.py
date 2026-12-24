@@ -1149,6 +1149,40 @@ def _mihomo_api():
     return f"http://127.0.0.1:{port}", headers
 
 
+# Unicode 18 Emoji ranges, excluding ASCII except in keycap sequences.
+_NODE_EMOJI = re.compile(
+    r"[0-9#*]\ufe0f?\u20e3|[\u200d\ufe0e\ufe0f\U000e0020-\U000e007f"
+    r"\u00a9\u00ae\u203c\u2049\u2122\u2139\u2194-\u2199\u21a9-\u21aa\u231a-\u231b\u2328"
+    r"\u23cf\u23e9-\u23f3\u23f8-\u23fa\u24c2\u25aa-\u25ab\u25b6\u25c0\u25fb-\u25fe"
+    r"\u2600-\u2604\u260e\u2611\u2614-\u2615\u2618\u261d\u2620\u2622-\u2623\u2626\u262a"
+    r"\u262e-\u262f\u2638-\u263a\u2640\u2642\u2648-\u2653\u265f-\u2660\u2663\u2665-\u2666"
+    r"\u2668\u267b\u267e-\u267f\u2692-\u2697\u2699\u269b-\u269c\u26a0-\u26a1\u26a7"
+    r"\u26aa-\u26ab\u26b0-\u26b1\u26bd-\u26be\u26c4-\u26c5\u26c8\u26ce-\u26cf\u26d1"
+    r"\u26d3-\u26d4\u26e9-\u26ea\u26f0-\u26f5\u26f7-\u26fa\u26fd\u2702\u2705\u2708-\u270d"
+    r"\u270f\u2712\u2714\u2716\u271d\u2721\u2728\u2733-\u2734\u2744\u2747\u274c\u274e"
+    r"\u2753-\u2755\u2757\u2763-\u2764\u2795-\u2797\u27a1\u27b0\u27bf\u2934-\u2935"
+    r"\u2b05-\u2b07\u2b1b-\u2b1c\u2b50\u2b55\u3030\u303d\u3297\u3299\U0001f004\U0001f0cf"
+    r"\U0001f170-\U0001f171\U0001f17e-\U0001f17f\U0001f18e\U0001f191-\U0001f19a"
+    r"\U0001f1e6-\U0001f1ff\U0001f201-\U0001f202\U0001f21a\U0001f22f\U0001f232-\U0001f23a"
+    r"\U0001f250-\U0001f251\U0001f300-\U0001f321\U0001f324-\U0001f393\U0001f396-\U0001f397"
+    r"\U0001f399-\U0001f39b\U0001f39e-\U0001f3f0\U0001f3f3-\U0001f3f5\U0001f3f7-\U0001f4fd"
+    r"\U0001f4ff-\U0001f53d\U0001f549-\U0001f54e\U0001f550-\U0001f567\U0001f56f-\U0001f570"
+    r"\U0001f573-\U0001f57a\U0001f587\U0001f58a-\U0001f58d\U0001f590\U0001f595-\U0001f596"
+    r"\U0001f5a4-\U0001f5a5\U0001f5a8\U0001f5b1-\U0001f5b2\U0001f5bc\U0001f5c2-\U0001f5c4"
+    r"\U0001f5d1-\U0001f5d3\U0001f5dc-\U0001f5de\U0001f5e1\U0001f5e3\U0001f5e8\U0001f5ef"
+    r"\U0001f5f3\U0001f5fa-\U0001f64f\U0001f680-\U0001f6c5\U0001f6cb-\U0001f6d2"
+    r"\U0001f6d5-\U0001f6d9\U0001f6dc-\U0001f6e5\U0001f6e9\U0001f6eb-\U0001f6ec\U0001f6f0"
+    r"\U0001f6f3-\U0001f6fc\U0001f7e0-\U0001f7eb\U0001f7f0\U0001f90c-\U0001f93a"
+    r"\U0001f93c-\U0001f945\U0001f947-\U0001f9ff\U0001fa70-\U0001fa7c\U0001fa80-\U0001fac6"
+    r"\U0001fac8\U0001facc-\U0001fadd\U0001fadf-\U0001faeb\U0001faef-\U0001fafa"
+    r"]"
+)
+
+
+def node_label(name):
+    return " ".join(_NODE_EMOJI.sub("", name).split()) or "—"
+
+
 def openclash_selector(mode, traf):
     if mode == "global":
         return "GLOBAL", "Global Node"
@@ -1927,7 +1961,7 @@ def panel_openclash(oc, traf, conn_type=None, cell_signal=None):
     elif selection is None:
         value = tr("Selector unavailable")
     else:
-        value = selection["now"] or tr("No selection")
+        value = node_label(selection["now"]) if selection["now"] else tr("No selection")
     f = font("default_cn_medium", 15)
     d.text((16, 164), truncate_to_width(d, value, f, W - 32), font=f,
            fill=FG if selection and selection["now"] else DIM)
@@ -2561,7 +2595,7 @@ def panel_node_picker(traf, mode, scroll_px=0):
     group, title = openclash_selector(mode, traf)
     selection = traf["groups"].get(group)
     if selection and selection["all"]:
-        items = [(name, name) for name in selection["all"]]
+        items = [(name, node_label(name)) for name in selection["all"]]
         return panel_scroll_picker(title, ACCENT["openclash"], items, selection["now"], scroll_px,
                                    font_name="default_cn_medium")
     img, d = new_canvas()
