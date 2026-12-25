@@ -310,6 +310,35 @@ class Refresher:
 
 # ---------- cellular information ----------
 
+def data_qos_label(sim, cell):
+    network = cell_network_label(cell)
+    if not sim.get("data_up") or not network:
+        return None
+    if network == ("5G", "SA"):
+        key, label = "nr5g_qos", "5QI"
+    elif network[1] in ("NSA", "LTE", "LTE-A"):
+        key, label = "lte_qos", "QCI"
+    else:
+        return None
+    # Use the CPU modem subscription tested on the GL-E5800.
+    reply = run(["gl_modem", "-B", "CPU", "-U", "1", "AT",
+                 f'AT+QNWCFG="{key}"'], timeout=2)
+    values = set()
+    for line in reply.splitlines():
+        match = re.fullmatch(
+            rf'\+QNWCFG:\s*"{key}",\s*\d+,\s*"([^"]+)",\s*(?:\d+,\s*)?(\d{{1,3}})',
+            line.strip())
+        if not match:
+            continue
+        apn, value = match.groups()
+        if apn.strip().lower().split(".")[0] in ("ims", "sos", "emergency"):
+            continue
+        if 1 <= int(value) <= 254:
+            values.add(int(value))
+    # Avoid guessing when multiple data flows have different classes.
+    return f"{label} {values.pop()}" if len(values) == 1 else None
+
+
 def get_sim_status():
     modem = ubus_call("cellular.modem", "status", {"bus": "cpu"})
     slot = modem.get("current_sim_slot")
@@ -1878,7 +1907,12 @@ def panel_sim(sim, conn_type=None, cell_signal=None, cell=None):
     centered_text_box(d, 174, 39, 228, 62, tech, font("default_bold", 12), accent)
     slot = sim.get("slot") or "--"
     data = tr("Connected") if sim.get("data_up") else tr("Disconnected")
-    d.text((16, 65), tr(f"Slot {slot} / Data {data}"), font=font("default_medium", 11), fill=DIM)
+    status = tr(f"Slot {slot} / Data {data}")
+    status_font = font("default_medium", 11)
+    if sim.get("qos"):
+        status = truncate_to_width(d, status, status_font, 154)
+        centered_text_box(d, 174, 62, 228, 79, sim["qos"], font("default_bold", 11), accent)
+    d.text((16, 65), status, font=status_font, fill=DIM)
     _draw_band_row(d, cell)
 
     carriers = cell.get("carriers") or []
@@ -2686,6 +2720,7 @@ def mode_preview(outdir):
     ram_pct, ram_used_gb, ram_total_gb = get_ram_stats()
     temp_c = get_temp_c()
     _cell_info = _get_active_cell_info()
+    sim["qos"] = data_qos_label(sim, _cell_info)
     conn_type = get_wan_conn_type(_cell_info)
     cell_signal = get_cell_signal(_cell_info)
     vendor_preview = VendorServices(gl_lua_rpc)
@@ -2965,6 +3000,7 @@ def mode_live():
         cell = _get_active_cell_info(status["slot"]) if status["slot"] is not None else {}
         if not sim_visible:
             return None
+        status["qos"] = data_qos_label(status, cell)
         return status, cell
 
     refresher.add("sim", read_active_sim, SIM_REFRESH_INTERVAL, enabled=lambda: sim_visible)
